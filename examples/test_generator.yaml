@@ -1,0 +1,36 @@
+name: "Unit Test Generator"
+description: "Generate comprehensive unit tests for a given function."
+version: "1.0"
+tags: ["testing", "tdd", "automation"]
+
+steps:
+  - id: generate_tests
+    name: "Generate Unit Tests"
+    provider: openai
+    model: gpt-4o
+    temperature: 0.2
+    system: "You are an expert test engineer. Generate comprehensive, edge-case-focused unit tests."
+    prompt: |
+      Generate JUnit 5 unit tests for the following Java method.
+      Include: happy path, edge cases, null checks, exception handling.
+
+      Method:
+      {{ inputs.method_code }}
+
+      Output only the test class code.
+    inputs:
+      method_code: "{{ inputs.method_code }}"
+
+  - id: evaluate_coverage
+    name: "Evaluate Test Coverage"
+    provider: openai
+    model: gpt-4o-mini
+    temperature: 0.1
+    system: "Evaluate test coverage quality."
+    prompt: |
+      Evaluate if these tests adequately cover the method:
+      {{ step.generate_tests.output }}
+
+      Rate coverage (0-100) and list missing scenarios.
+    metadata:
+      depends_on: [generate_tests]

@@ -1,0 +1,46 @@
+name: "Code Review Assistant"
+description: "AI-assisted code review workflow that analyzes diffs and generates review comments."
+version: "1.0"
+tags: ["code-review", "development", "quality"]
+
+variables:
+  language: "Python"
+  review_style: "thorough"
+
+steps:
+  - id: analyze_diff
+    name: "Analyze Code Diff"
+    provider: openai
+    model: gpt-4o-mini
+    temperature: 0.3
+    system: "You are a senior software engineer performing code reviews."
+    prompt: |
+      Review the following {{ language }} code diff. Identify:
+      1. Potential bugs or logic errors
+      2. Security vulnerabilities
+      3. Performance issues
+      4. Code style violations
+      5. Missing tests or documentation
+
+      Code diff:
+      {{ inputs.diff }}
+
+      Provide your review in JSON format with keys: issues, suggestions, severity.
+    inputs:
+      diff: "{{ inputs.diff }}"
+    metadata:
+      max_output_tokens: 2000
+
+  - id: generate_summary
+    name: "Generate Review Summary"
+    provider: openai
+    model: gpt-4o-mini
+    temperature: 0.5
+    system: "Summarize code review findings concisely."
+    prompt: |
+      Based on this analysis, generate a concise review summary:
+      {{ step.analyze_diff.output }}
+
+      Format: 3-5 bullet points highlighting the most critical issues.
+    metadata:
+      depends_on: [analyze_diff]

@@ -1,0 +1,20 @@
+{
+  "name": "Documentation Generator",
+  "description": "Generate API documentation from code snippets.",
+  "version": "1.0",
+  "tags": ["documentation", "api"],
+  "steps": [
+    {
+      "id": "doc_gen",
+      "name": "Generate API Docs",
+      "provider": "anthropic",
+      "model": "claude-3-5-sonnet-20241022",
+      "temperature": 0.3,
+      "system": "Generate OpenAPI-style documentation.",
+      "prompt": "Document this API endpoint:\n{{ inputs.endpoint_code }}",
+      "inputs": {
+        "endpoint_code": "{{ inputs.endpoint_code }}"
+      }
+    }
+  ]
+}
